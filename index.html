@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Buka di VS Code</title>
+<style>
+  [hidden]{display:none!important}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#4a3f5c;
+    background:linear-gradient(135deg,#fbd9e8 0%,#e6d7f6 50%,#d3e7f8 100%)}
+  .card{width:min(460px,100%);background:rgba(255,255,255,.85);border-radius:24px;
+    padding:34px 28px;text-align:center;box-shadow:0 14px 40px rgba(124,92,168,.18)}
+  .icon{font-size:46px;line-height:1}
+  h1{font-size:21px;margin:14px 0 6px}
+  p{margin:6px 0;color:#7d7290;font-size:14px;line-height:1.55}
+  code{display:block;margin:16px 0 6px;padding:10px 12px;border-radius:12px;
+    background:#f5eefb;color:#5b4d70;font:12px/1.5 Consolas,monospace;word-break:break-all}
+  .btn{display:inline-block;margin-top:12px;padding:12px 24px;border-radius:999px;
+    color:#fff;font-weight:600;text-decoration:none;
+    background:linear-gradient(90deg,#e9a5c9,#b8a2e6,#8ec3ec);
+    box-shadow:0 8px 20px rgba(184,162,230,.45)}
+  .btn:hover{filter:brightness(1.06)}
+  .tip{margin-top:18px;font-size:12px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="icon">💻</div>
+  <h1 id="title">Membuka VS Code…</h1>
+  <p id="msg">Kalau browser bertanya, pilih <b>Open Visual Studio Code</b>.</p>
+  <code id="path" hidden></code>
+  <a id="btn" class="btn" hidden>Buka di VS Code</a>
+  <p class="tip" id="tip">Tips: centang <b>Always allow</b> agar berikutnya langsung terbuka. Tab ini boleh ditutup.</p>
+</main>
+<script>
+// Path folder dibaca dari bagian setelah "#" (tidak pernah dikirim ke server),
+// lalu diteruskan ke VS Code lewat link vscode://file/...
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var path = location.hash.slice(1);
+  try { path = decodeURIComponent(path); } catch (e) {}
+  path = path.trim().replace(/^["']|["']$/g, "").replace(/\\/g, "/");
+  if (!/^([A-Za-z]:\/|\/[^\/])/.test(path)) {
+    $("title").textContent = "Pembuka VS Code";
+    $("msg").innerHTML = "Tambahkan path folder setelah tanda <b>#</b>, misalnya<br><i>…/buka-vscode/#C:/Users/nama/proyek</i>";
+    $("tip").hidden = true;
+    return;
+  }
+  var url = "vscode://file" + (path[0] === "/" ? "" : "/") + path.split("/").map(function (s, i) {
+    return i === 0 && /^[A-Za-z]:$/.test(s) ? s : encodeURIComponent(s);
+  }).join("/");
+  $("path").textContent = path; $("path").hidden = false;
+  $("btn").href = url; $("btn").hidden = false;
+  setTimeout(function () { location.href = url; }, 300);
+})();
+</script>
+</body>
+</html>
